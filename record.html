@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>编舞录制工具</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="record.css">
+  <script src="https://cdn.jsdelivr.net/npm/ml5@1.5.1/dist/ml5.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>编舞录制工具</h1>
+    <p id="message" role="status"></p>
+    <a href="index.html">回到游戏</a>
+  </header>
+
+  <!-- ========== 第一步：选来源 ========== -->
+  <section id="source">
+    <article>
+      <h2>从视频提取</h2>
+      <p>选一段一个人正面、全身或到大腿都拍到的视频，音乐直接用视频里的声音。</p>
+      <label class="button main">选择视频<input id="video-file" type="file" accept="video/*"></label>
+    </article>
+    <article>
+      <h2>对着摄像头跳</h2>
+      <p>选一首本地音乐，倒数 3 秒后边放边录，跳完自动进入编辑。</p>
+      <label class="button main">选择音乐<input id="music-file" type="file" accept="audio/*"></label>
+    </article>
+    <article>
+      <h2>继续编辑已有关卡</h2>
+      <p>修改动作切分、名字或卡片，不用重新识别。</p>
+      <div class="row"><select id="existing"></select><button id="open-existing">打开</button></div>
+    </article>
+  </section>
+
+  <!-- ========== 第二步：识别 ========== -->
+  <section id="capture" hidden>
+    <div id="capture-view"><canvas id="capture-canvas"></canvas><div id="capture-count"></div></div>
+    <div>
+      <h2 id="capture-title"></h2>
+      <p id="capture-help"></p>
+      <progress id="capture-progress" value="0" max="1"></progress>
+      <p id="capture-state"></p>
+      <div class="row">
+        <button id="capture-start" class="main">开始</button>
+        <button id="capture-stop" hidden>停在这里，进入编辑</button>
+        <button id="capture-cancel">取消</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第三步：编辑 ========== -->
+  <section id="editor" hidden>
+    <div class="columns">
+      <div id="preview">
+        <canvas id="preview-canvas" width="560" height="560"></canvas>
+        <div id="media-holder"></div>
+      </div>
+
+      <div id="panels">
+        <fieldset>
+          <legend>歌曲</legend>
+          <label>歌名 <input id="song-zh" placeholder="必填，也是文件夹名"></label>
+          <label>英文歌名 <input id="song-en" placeholder="可不填"></label>
+          <label class="check"><input id="flip" type="checkbox"> 示范左右翻转</label>
+          <div class="row">
+            <label class="button">换参考视频<input id="ref-video" type="file" accept="video/*"></label>
+            <button id="video-remove">不用视频</button>
+          </div>
+          <small id="video-state"></small>
+        </fieldset>
+        <fieldset>
+          <legend>节拍</legend>
+          <div class="row">
+            <button id="detect-bpm">自动检测</button>
+            <label>BPM <input id="bpm" type="number" min="40" max="240" step="0.01"></label>
+            <button id="bpm-half">÷2</button><button id="bpm-double">×2</button>
+          </div>
+          <div class="row">
+            <button id="fit-taps">把手打的点整理均匀</button>
+            <button id="beats-earlier" title="所有节拍提前 0.01 秒">← 早一点</button>
+            <button id="beats-later" title="所有节拍推后 0.01 秒">晚一点 →</button>
+            <button id="clear-beats">清空节拍</button>
+          </div>
+          <div class="row">
+            <label class="check"><input id="snap" type="checkbox" checked> 切分吸附到节拍</label>
+            <label>每 <input id="slice-beats" type="number" min="1" max="32" value="4"> 拍一段</label>
+            <button id="auto-slice">自动切满空白处</button>
+          </div>
+        </fieldset>
+        <fieldset id="move-panel" disabled>
+          <legend id="move-legend">动作：先在下面的轨道上选一段</legend>
+          <div class="move-fields">
+            <div id="card-preview"></div>
+            <div>
+              <label>动作名 <input id="move-zh"></label>
+              <label>提示 <input id="move-hint-zh"></label>
+              <label>英文名 <input id="move-en" placeholder="可不填"></label>
+              <label>英文提示 <input id="move-hint-en" placeholder="可不填"></label>
+              <label class="check"><input id="move-gold" type="checkbox"> Gold Move</label>
+            </div>
+          </div>
+          <div class="row">
+            <button id="play-move">循环播放这段</button>
+            <button id="card-here">用当前画面做卡片</button>
+            <button id="card-auto">卡片改回自动</button>
+            <button id="delete-move">删除这段</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <div id="transport">
+      <button id="play" class="main">播放</button>
+      <output id="time">0:00.00</output>
+      <label>速度 <select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select></label>
+      <label>缩放 <input id="zoom" type="range" min="10" max="240" value="60"></label>
+      <span class="keys">空格：暂停时播放，播放时打节拍 · Esc：暂停 · ← →：逐帧 · Delete：删除选中的一段</span>
+    </div>
+    <canvas id="timeline"></canvas>
+    <p class="hint">上半部分拖动 = 移动播放位置；下半部分空白处拖动 = 切出一段动作，拖两端改长短，拖中间移动。滚轮或触控板左右滑动时间轴。</p>
+
+    <div class="row export">
+      <button id="save-folder" class="main">保存到 songs 文件夹</button>
+      <button id="save-download">改为下载文件</button>
+      <button id="back">放弃，重新开始</button>
+      <span id="summary"></span>
+    </div>
+  </section>
+
+  <video id="webcam" playsinline muted hidden></video>
+
+  <script src="config.js"></script>
+  <script src="moves.js"></script>
+  <script src="record-audio.js"></script>
+  <script src="record.js"></script>
+</body>
+</html>

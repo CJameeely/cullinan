@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>摇出库里南</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- 版本号写死，避免库更新后现场突然跑不起来。
+       注意：ml5 1.5 搭配 p5 2.x 时 ml5.bodyPose() 要用 await；换回 p5 1.x 写法会不同。 -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ml5@1.5.1/dist/ml5.min.js"></script>
+</head>
+<body>
+  <!-- 带 data-text 的元素，文字来自 config.js 的 TEXT，会随语言切换 -->
+  <!-- 16:9 舞台：所有东西都在里面，屏幕不是 16:9 时四周留黑边 -->
+  <main id="stage" data-state="start">
+    <!-- p5 画布（镜像后的摄像头画面）会被放进这里 -->
+    <div id="camera"></div>
+    <video id="webcam" playsinline muted></video>
+
+    <!-- ========== 直播间界面 ========== -->
+    <section id="live">
+      <header class="topbar">
+        <div class="host">
+          <div class="avatar" data-text="HOST_AVATAR"></div>
+          <div class="host-text">
+            <div class="host-name" data-text="HOST_NAME"></div>
+            <div class="host-fans"><span data-text="FANS"></span> <b id="fans">0</b></div>
+          </div>
+          <div class="follow" data-text="FOLLOW"></div>
+        </div>
+        <div class="top-right">
+          <div class="pill" id="paused-pill" data-text="QR_PAUSED" hidden></div>
+          <div class="pill"><span data-text="GIFTS"></span> <b id="gift-value">¥0</b></div>
+          <div class="pill" id="online-pill"><span data-text="ONLINE"></span> <b id="online">0</b></div>
+          <div class="pill time"><i></i><b id="time-left">1:30</b></div>
+        </div>
+      </header>
+
+      <!-- 新鲜度：观众越看越腻，火焰越来越暗（在主播头像下面） -->
+      <div class="pill" id="fresh-pill"><i id="fresh-flame">🔥</i><span data-text="FRESHNESS"></span><span class="fresh-bar"><span id="fresh-fill"></span></span></div>
+
+      <div id="nobody" data-text="NOBODY"></div>
+      <div id="danmu"></div>
+      <div id="gifts"></div>
+
+      <!-- 连击数 -->
+      <div id="combo"><b id="combo-count">0</b><span data-text="COMBO"></span></div>
+
+      <!-- 动作卡片轨道：卡片从右边滑向左端的判定线 -->
+      <div id="move-now"><b id="move-name"></b><span id="move-hint"></span></div>
+      <div id="track">
+        <div id="track-line"></div>
+        <div id="track-cards"></div>
+      </div>
+
+      <footer class="progress">
+        <div class="progress-label" data-text="PROGRESS"></div>
+        <div class="track"><div id="progress-fill"></div></div>
+        <div id="progress-text">0.00%</div>
+      </footer>
+    </section>
+
+    <!-- 礼物飘屏层（横幅和飞起来的表情） -->
+    <div id="effects"></div>
+
+    <!-- 判定大字，盖在礼物上面 -->
+    <div id="judge-layer"></div>
+
+    <!-- ========== 开始界面 ========== -->
+    <section id="start-screen">
+      <h1 id="title" data-text="TITLE"></h1>
+      <!-- 选歌：按 ← → 或点箭头 -->
+      <div id="song-picker">
+        <button id="song-prev" type="button" aria-label="上一首" hidden>◀</button>
+        <div><strong id="song-title"></strong><span id="song-info"></span></div>
+        <button id="song-next" type="button" aria-label="下一首" hidden>▶</button>
+      </div>
+      <p class="press" data-text="PRESS_START"></p>
+      <p id="status"></p>
+      <!-- 没配置 Firebase 时整块隐藏 -->
+      <aside id="qr-panel" hidden>
+        <strong data-text="QR_TITLE"></strong>
+        <div id="qr-code"></div>
+        <span id="qr-status"></span>
+      </aside>
+      <button id="lang-button" type="button" data-text="SWITCH_LANG"></button>
+    </section>
+
+    <!-- ========== 倒计时 ========== -->
+    <section id="countdown"></section>
+
+    <!-- ========== 结局 ========== -->
+    <section id="ending">
+      <p id="ending-text" data-text="ENDING"></p>
+      <div id="end-stars"></div>
+      <div id="end-ratings"></div>
+      <p id="end-strict"></p>
+      <dl>
+        <div><dt data-text="END_TIME"></dt><dd id="end-time"></dd></div>
+        <div><dt data-text="END_FANS"></dt><dd id="end-fans"></dd></div>
+        <div><dt data-text="END_GIFTS"></dt><dd id="end-gifts"></dd></div>
+      </dl>
+      <p class="again" data-text="AGAIN"></p>
+    </section>
+
+    <!-- 真人观众的礼物特效，盖在所有界面上面 -->
+    <div id="audience-effects"></div>
+
+    <!-- 调试面板（按 D） -->
+    <pre id="debug"></pre>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="danmu.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="lang.js"></script>
+  <script src="realtime.js"></script>
+  <script src="moves.js"></script>
+  <script src="judge.js"></script>
+  <script src="sketch.js"></script>
+  <script src="dance.js"></script>
+  <script src="audience-screen.js"></script>
+</body>
+</html>

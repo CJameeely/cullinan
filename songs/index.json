@@ -1,0 +1,26 @@
+{
+  "songs": [
+    {
+      "folder": "青海摇",
+      "title": {
+        "zh": "青海摇",
+        "en": ""
+      }
+    },
+    {
+      "folder": "热舞",
+      "title": {
+        "zh": "热舞",
+        "en": ""
+      }
+    },
+    {
+      "folder": "placeholder",
+      "title": {
+        "zh": "【占位】节拍器练习",
+        "en": "[Placeholder] Metronome"
+      },
+      "placeholder": true
+    }
+  ]
+}

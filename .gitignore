@@ -1,0 +1,6 @@
+.DS_Store
+# 原始录屏和截图：太大，且关卡里已有副本
+ScreenRecording_*.mov
+Screenshot*.png
+# 个人笔记，不公开
+process_summary.md

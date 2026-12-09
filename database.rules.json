@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "events": {
+      ".read": true,
+      ".indexOn": ["at"],
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['type', 'name', 'at']) && ((newData.child('type').val() === 'danmu' && newData.hasChild('text') && !newData.hasChild('gift')) || (newData.child('type').val() === 'gift' && newData.hasChild('gift') && !newData.hasChild('text')))",
+        "type": { ".validate": "newData.isString()" },
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
+        "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "gift": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+        "at": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

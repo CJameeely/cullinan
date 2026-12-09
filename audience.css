@@ -1,0 +1,52 @@
+/* 手机竖屏。输入框放在上半部分，这样弹出键盘时不会被挡住。 */
+:root { --red: #fe2c55; --gold: #ffd21f; --panel: #2a232f; }
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100dvh; background: #17131a; color: #fff;
+  font: 16px/1.5 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  max-width: 520px; margin: 0 auto;
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+header { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold); color: #b3001e; border: 2px solid var(--red); font-size: 25px; font-weight: 900;
+}
+.who { flex: 1; min-width: 0; line-height: 1.35; }
+.who strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#connection { font-size: 14px; color: #ffb3c1; }
+#connection.ok { color: #7dffb0; }
+#lang-button { padding: 10px 16px; border-radius: 99px; background: var(--panel); font-size: 14px; }
+
+.me { margin: 26px 0 10px; font-size: 17px; }
+.me b { color: var(--gold); }
+
+form { display: flex; gap: 10px; }
+/* 字号不能小于 16px，否则 iPhone 点输入框时会自动放大页面 */
+#danmu-input {
+  flex: 1; min-width: 0; height: 52px; padding: 0 18px; border-radius: 99px;
+  border: 2px solid #55495c; background: var(--panel); color: #fff; font: inherit; font-size: 17px;
+}
+#danmu-input::placeholder { color: #b5a9bb; }
+#danmu-send { flex: none; min-width: 80px; padding: 0 18px; border-radius: 99px; background: var(--red); font-weight: 700; }
+#danmu-send:disabled { background: #55495c; }
+
+h2 { margin: 28px 0 10px; font-size: 17px; }
+#gift-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gift-button {
+  min-height: 138px; padding: 12px 8px; border-radius: 18px; background: var(--panel);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.35;
+}
+.gift-button i { font-style: normal; font-size: 46px; line-height: 1.25; }
+.gift-button b { font-size: 16px; }
+.gift-button span { color: var(--gold); font-variant-numeric: tabular-nums; }
+.gift-button:active:not(:disabled) { transform: scale(.95); background: var(--red); }
+.gift-button:disabled i, .gift-button:disabled b { opacity: .4; }
+
+#log { list-style: none; padding: 0; margin-top: 20px; font-size: 15px; color: #d8cfdc; }
+#log li { padding: 3px 0; overflow-wrap: anywhere; }
+#log li.failed { color: #ff9db0; }

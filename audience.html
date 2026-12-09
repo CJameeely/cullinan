@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17131a">
+  <title>摇出库里南</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="audience.css">
+</head>
+<body>
+  <header>
+    <div class="avatar" data-text="HOST_AVATAR"></div>
+    <div class="who">
+      <strong data-text="HOST_NAME"></strong>
+      <span id="connection"></span>
+    </div>
+    <button id="lang-button" type="button" data-text="PHONE_SWITCH_LANG"></button>
+  </header>
+
+  <main>
+    <p class="me"><span data-text="PHONE_YOU_ARE"></span> <b id="my-name"></b></p>
+
+    <form id="danmu-form">
+      <input id="danmu-input" type="text" autocomplete="off" enterkeyhint="send">
+      <button id="danmu-send" type="submit"></button>
+    </form>
+
+    <h2 data-text="PHONE_GIFTS"></h2>
+    <div id="gift-buttons"></div>
+
+    <ul id="log" aria-live="polite"></ul>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="danmu.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="lang.js"></script>
+  <script src="realtime.js"></script>
+  <script src="audience.js"></script>
+</body>
+</html>
